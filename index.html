@@ -1956,7 +1956,12 @@ async function viewArchive(){
     <div class="meta ax-hint">💡 한 번 클릭하면 열리고, 파일을 이 영역에 끌어다 놓으면 현재 폴더에 업로드됩니다. 드래그로 다른 폴더로 옮길 수도 있어요.</div>
   </div>${modal}${folderModalHtml}`;
 }
-function navArc(id){window._arcCwd=id||'';window._arcQ='';var qi=document.getElementById('arc-q');if(qi)qi.value='';if(document.getElementById('arc-results')){arcRerender();}else{render();}}
+function navArc(id){
+  if(!window._arcPopNav){try{if(!history.state||!('homiArcCwd' in history.state))history.replaceState({homiArcCwd:window._arcCwd||''},'');history.pushState({homiArcCwd:id||''},'');}catch(e){}}
+  window._arcCwd=id||'';window._arcQ='';var qi=document.getElementById('arc-q');if(qi)qi.value='';
+  if(document.getElementById('arc-results')){arcRerender();}else{render();}
+}
+if(!window._arcPopBound){window._arcPopBound=1;window.addEventListener('popstate',function(e){if(typeof tab==='undefined'||tab!=='archive')return;var st=e.state||{};if(!('homiArcCwd' in st))return;window._arcPopNav=1;window._arcCwd=st.homiArcCwd||'';window._arcQ='';var qi=document.getElementById('arc-q');if(qi)qi.value='';if(document.getElementById('arc-results'))arcRerender();window._arcPopNav=0;});}
 function openArcFileById(id){var all=window.__arcAll||[];var a=all.find(x=>x.id===id);if(!a){sb.from('archives').select('url,file_path,file_bucket').eq('id',id).maybeSingle().then(({data})=>{if(!data)return;if(data.url)window.open(data.url,'_blank');else if(data.file_path)openArchiveFile(data.file_path,data.file_bucket);});return;}if(a.url)window.open(a.url,'_blank');else if(a.file_path)openArchiveFile(a.file_path,a.file_bucket);}
 function startArcEdit(id){arcEdit=id;arcModal=true;render();}
 function startFolderEdit(id){folderEdit=id;folderModal=true;render();}
